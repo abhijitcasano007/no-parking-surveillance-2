@@ -1,5 +1,8 @@
 # Automated No-Parking Surveillance System
 
+##Demo
+https://github.com/user-attachments/assets/5473d40f-3a13-4c80-98ef-c7e87a997bf2
+
 A computer-vision system that watches a no-parking zone in a recorded video, detects any vehicle that stays parked there for **30 seconds**, reads its **Indian number plate**, identifies the **registered owner or rider** (by plate, or by face if there is no helmet), saves **photo evidence**, and sends **Telegram alerts** with the photo, time and location to the officers and the person.
 
 **Hardware used:** an iPhone 15 Pro (to record the video) and a MacBook (to run the system).
