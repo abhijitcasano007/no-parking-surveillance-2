@@ -15,3 +15,4 @@ demo/
 camera_*.jpg
 registry/
 .pytest_cache/
+.DS_Store
