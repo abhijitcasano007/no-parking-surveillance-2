@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------- input
+# The recorded video to check. You can also pass it on the command line:
+#   python main.py --source recordings/IMG_4635.MOV
+source: recordings/IMG_4634.MOV
+
+zone_file: zone.json
+
+# ---------------------------------------------------------------- detection
+vehicle_model: models/yolo11n.pt   # included; any Ultralytics YOLO model works
+vehicle_classes: [2, 3, 5, 7]  # COCO ids: car, motorcycle, bus, truck (null = all classes)
+device: cpu                    # "cpu" or 0 for an NVIDIA GPU
+conf: 0.35
+imgsz: 640
+process_fps: 4                 # parking needs only a few frames per second
+zone_point: center             # "center" for high cameras, "bottom" for eye-level
+
+# ---------------------------------------------------------------- parking rule
+parking:
+  limit_seconds: 30            # stationary in the zone longer than this = fine
+  move_tolerance: 0.12         # movement allowed while "parked" (fraction of vehicle size)
+  lost_grace_seconds: 5        # keep the timer if the vehicle is hidden briefly
+
+# ---------------------------------------------------------------- number plates
+plates:
+  enabled: true
+  plate_model: models/plate.pt # train with train_plate_detector.ipynb (optional)
+  read_area_margin: 0.5        # also read plates around the zone (0.5 = 50% bigger area),
+                               # so plates are caught while vehicles ride in, before they turn sideways
+  read_every_seconds: 0.25     # how often to try reading a plate (one vehicle per frame)
+  confident_votes: 3           # stop reading a vehicle once the same plate is read this many times
+  max_fast_reads: 40           # after this many tries, slow down instead of giving up
+  slow_read_every_seconds: 2.0
+  min_votes: 1
+
+# ---------------------------------------------------------------- location
+# Sent to officers with every alert, with a Google Maps link.
+# Get the numbers: Google Maps -> long-press the spot -> copy the coordinates.
+location:
+  name: "Basement parking, Block A"
+  latitude: 12.9716
+  longitude: 77.5946
+
+# ---------------------------------------------------------------- faces
+# Rider's face (visible only without a helmet) is compared with people
+# registered in registry/ (python tools/enroll_person.py). Only people who
+# agreed are registered.
+faces:
+  enabled: true
+  match_threshold: 0.45        # similarity needed (0-1). Higher = stricter, fewer wrong matches
+  min_matches: 2               # must match in this many frames before we trust it
+  min_face_px: 60              # ignore faces smaller than this (too blurry to trust)
+  check_every_seconds: 0.5
+
+# ---------------------------------------------------------------- notifications
+# Officers get a Telegram photo alert (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID).
+# Optional SMS copies to officers (needs Twilio - see README):
+notifications:
+  officer_sms: []              # e.g. ["+919876543210"]
+
+# ---------------------------------------------------------------- output
+evidence_dir: violations
+db_path: violations.db
+show_window: true
+save_output_video: ""          # e.g. "demo_output.mp4" to record the annotated view
+smooth_output: true            # video files: draw on every frame so the preview/output plays smoothly

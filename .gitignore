@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+violations/
+*.db
+recordings/
+frames/
+runs/
+*.pt
+!models/yolo11n.pt
+*.mp4
+.env
+demo/
+camera_*.jpg
+registry/
+.pytest_cache/
